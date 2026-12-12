@@ -47,3 +47,8 @@ output "s3_vpc_endpoint_id" {
   description = "ID of the S3 Gateway VPC Endpoint."
   value       = aws_vpc_endpoint.s3.id
 }
+
+output "private_nat_route_ids" {
+  description = "List of private route IDs targeting NAT Gateway(s) (empty when NAT is disabled)."
+  value       = aws_route.private_nat_gateway[*].id
+}

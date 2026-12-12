@@ -10,5 +10,16 @@ public_subnet_cidrs  = ["10.20.1.0/24", "10.20.2.0/24"]
 private_subnet_cidrs = ["10.20.11.0/24", "10.20.12.0/24"]
 
 # FinOps default in AWS Academy Learner Lab: NAT Gateway disabled to avoid hourly/data charges.
+# Set enable_nat_gateway = true when deploying compute instances so private ASG nodes can pull GHCR images and reach SSM.
 enable_nat_gateway = false
 single_nat_gateway = true
+
+# Compute (ALB + ASG)
+alb_ingress_cidrs     = ["0.0.0.0/0"]
+app_port              = 8000
+app_image             = "ghcr.io/astduqlop-coder/syspulse:latest"
+instance_type         = "t3.micro"
+instance_profile_name = "LabInstanceProfile"
+asg_min_size          = 2
+asg_desired_capacity  = 2
+asg_max_size          = 4

@@ -37,3 +37,33 @@ output "s3_vpc_endpoint_id" {
   description = "ID of the S3 Gateway VPC Endpoint."
   value       = module.network.s3_vpc_endpoint_id
 }
+
+output "alb_dns_name" {
+  description = "DNS name of the Application Load Balancer."
+  value       = module.compute.alb_dns_name
+}
+
+output "alb_url" {
+  description = "HTTP URL of the Application Load Balancer."
+  value       = module.compute.alb_url
+}
+
+output "asg_name" {
+  description = "Name of the Auto Scaling Group."
+  value       = module.compute.asg_name
+}
+
+output "target_group_arn" {
+  description = "ARN of the ALB Target Group."
+  value       = module.compute.target_group_arn
+}
+
+output "sg_alb_id" {
+  description = "ID of the ALB security group."
+  value       = module.compute.sg_alb_id
+}
+
+output "sg_app_id" {
+  description = "ID of the application EC2 security group."
+  value       = module.compute.sg_app_id
+}
