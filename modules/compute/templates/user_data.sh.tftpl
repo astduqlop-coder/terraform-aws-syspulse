@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+dnf install -y docker
+systemctl enable --now docker
+
+install -d -m 0755 /opt/syspulse
+install -m 0444 /etc/os-release /opt/syspulse/host-os-release
+
+IMDS_TOKEN="$(curl -sS --fail -X PUT "http://169.254.169.254/latest/api/token" \
+  -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")"
+INSTANCE_ID="$(curl -sS --fail -H "X-aws-ec2-metadata-token: $${IMDS_TOKEN}" \
+  "http://169.254.169.254/latest/meta-data/instance-id")"
+AZ="$(curl -sS --fail -H "X-aws-ec2-metadata-token: $${IMDS_TOKEN}" \
+  "http://169.254.169.254/latest/meta-data/placement/availability-zone")"
+
+SYSPULSE_NODE_LABEL="$${INSTANCE_ID}-$${AZ}"
+
+docker pull "${app_image}"
+docker rm -f syspulse >/dev/null 2>&1 || true
+
+docker run -d \
+  --name syspulse \
+  --restart unless-stopped \
+  -p "${app_port}:${app_port}" \
+  -e "SYSPULSE_NODE_LABEL=$${SYSPULSE_NODE_LABEL}" \
+  --read-only \
+  --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  --cap-drop ALL \
+  --security-opt no-new-privileges:true \
+  -v /opt/syspulse/host-os-release:/host/etc/os-release:ro \
+  "${app_image}"
